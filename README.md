@@ -55,6 +55,3 @@ The results come from a model, not from a built cell.
 
 The code was written with the help of an AI assistant (Claude, Anthropic) and was reviewed by the team.
 
-## License
-
-MIT, see `LICENSE`.
