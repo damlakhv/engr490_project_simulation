@@ -12,6 +12,8 @@ Reproduces every calculated number in the report:
   3.5       cycle-time sensitivity to assumed process times
   Table C2  modes per lens family for A3            (Appendix C)
   Table C3  further sensitivity cases               (Appendix C)
+  Table 7   investment per cell                     (Section 5.6)
+  Table C6  development budget                      (Appendix C)
 
 Run:  pip install -r requirements.txt   then   python lens_cell_simulation.py
 Every value marked ASSUMPTION has no published source; change it to see its effect.
@@ -127,9 +129,9 @@ if __name__ == "__main__":
     print()
 
     print("TABLE 3  Decision matrix (weights: risk 0.35, time 0.25, cost 0.20, flexibility 0.20)")
-    arm, rest = (34527 + 43544) / 2, 65000                    # USD, see Table 9 of the report
-    sensor, cameras, optics, software = (4600 + 6997) / 2, 2 * 2025, 3000, 15000
-    cost = {"A1": arm + rest, "A2": arm + rest + sensor + cameras + optics}
+    arm, rest = (34527 + 43544) / 2, 65000                    # USD, see Table 7 of the report
+    sensor, cameras, computer, optics, software = (4600 + 6997) / 2, 2 * 2025, 2810, 3000, 15000
+    cost = {"A1": arm + rest, "A2": arm + rest + sensor + cameras + computer + optics}
     cost["A2-N"] = cost["A2"]; cost["A3"] = cost["A2"] + software
     flex = {"A1": .25, "A2": .5, "A2-N": .5, "A3": 1.0}       # team judgement
     best_nc = min(r["nonconf"] for r in base.values()); best_t = min(r["time"] for r in base.values())
@@ -139,6 +141,26 @@ if __name__ == "__main__":
         s = (best_nc / r["nonconf"], best_t / r["time"], best_c / cost[a], flex[a])
         total = .35 * s[0] + .25 * s[1] + .20 * s[2] + .20 * s[3]
         line(a, *(f"{x:.2f}" for x in s), f"{total:.2f}", w=(34, 8, 8, 8, 8, 8))
+    print("Total with other weights (risk, time, cost, flexibility)")
+    for w in ((.25, .25, .25, .25), (.20, .20, .40, .20), (1/6, 1/2, 1/6, 1/6)):
+        totals = []
+        for a, r in base.items():
+            s = (best_nc / r["nonconf"], best_t / r["time"], best_c / cost[a], flex[a])
+            totals.append(f"{a} {sum(x * y for x, y in zip(w, s)):.2f}")
+        print("  " + ", ".join(f"{x:.2f}" for x in w) + "  ->  " + "   ".join(totals))
+    print()
+
+    print("TABLE 7  Investment per cell (USD): " + ", ".join(f"{a} {c:,.0f}" for a, c in cost.items() if a != "A2-N"))
+    print()
+
+    print("TABLE C6  Development budget (USD)")
+    person_months = 5 + 5 + 6 + 6 + 7 + 6                     # WP1 to WP6, Appendix B
+    personnel = person_months * 3000                          # 3,000 USD per person-month, ASSUMPTION
+    prototype = round(cost["A3"] - 25000 - software, -2)      # engineering and software are in personnel
+    samples = 3000                                            # sample lenses, reference target, ASSUMPTION
+    contingency = round(0.10 * (personnel + prototype + samples), -2)
+    print(f"  {person_months} person-months -> {personnel:,}; prototype {prototype:,.0f}; samples {samples:,}; "
+          f"contingency {contingency:,.0f}; total {personnel + prototype + samples + contingency:,.0f}")
     print()
 
     def compare(title, cases, alts=("A2", "A3")):
@@ -170,9 +192,10 @@ if __name__ == "__main__":
         ("60% precision lenses", dict(shares=(.6, .2, .2))),
         ("Operator case takes 60 s", dict(t_operator=60)),
         ("Calibration drifted to 0.030 mm", dict(u_cal=0.030)),
+        ("Calibration of both cameras", dict(u_cal=0.008 * math.sqrt(2))),
     ], alts=("A2", "A2-N", "A3"))
 
-    print("SECTION 3.5  Process times halved or doubled")
+    print("SECTION 3.5  Process times varied one at a time")
     line("Changed time", "A2 (s)", "A3 (s)", "A3 faster")
     for name, kw in (("None", {}), ("Base 4 s", dict(t_base=4)), ("Base 10 s", dict(t_base=10)),
                      ("Second measurement 1 s", dict(t_remeasure=1)), ("Second measurement 4 s", dict(t_remeasure=4)),
