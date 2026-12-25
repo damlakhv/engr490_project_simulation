@@ -26,9 +26,11 @@ The random seed is fixed, so the output is identical on every run.
 | Cycle time and nonconforming placements | Figure 1, Section 5.1 |
 | Decision matrix | Table 3, Section 5.1 |
 | Sensitivity | Table 4, Section 5.2 |
-| Process times halved or doubled | Section 3.5 |
+| Process times varied one at a time | Section 3.5 |
 | Modes per lens family for A3 | Table C2, Appendix C |
 | Further sensitivity cases | Table C3, Appendix C |
+| Investment per cell | Table 7, Section 5.6 |
+| Development budget | Table C6, Appendix C |
 
 ## How the simulation works
 
@@ -47,11 +49,10 @@ the nominal lens (A2-N) or each lens's own tolerance (A3).
 ## Assumptions
 
 Values marked `ASSUMPTION` in the code have no published source: the loose lens family,
-the production mix, the image quality distribution, the housing and fixture uncertainties
-and all process times. The report explains each of them and tests how the results change.
+the production mix, the image quality distribution, the housing and fixture uncertainties,
+all process times, the person-month rate and the sample allowance. The report explains each of them and tests how the results change.
 The results come from a model, not from a built cell.
 
 ## Use of AI
 
 The code was written with the help of an AI assistant (Claude, Anthropic) and was reviewed by the team.
-
